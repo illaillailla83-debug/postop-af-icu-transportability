@@ -61,6 +61,12 @@ def npct(s):
     return f"{int(s.sum())} ({100 * s.mean():.1f})"
 
 
+def g3(x):
+    """Three significant figures, never in scientific notation (1770, not 1.77e+03)."""
+    s = f"{x:.3g}"
+    return f"{float(s):.0f}" if "e+" in s else s
+
+
 rows = []
 
 
@@ -84,7 +90,7 @@ for col, lab in [("bmi", "Body mass index, kg m-2"), ("hr_max", "Highest heart r
                  ("creatinine", "Creatinine, mg dl-1"), ("haemoglobin", "Haemoglobin, g dl-1"), ("albumin", "Albumin, g dl-1"),
                  ("magnesium", "Magnesium, mg dl-1"), ("troponin_t", "Troponin T, ng ml-1"), ("nt_probnp", "NT-proBNP, pg ml-1"),
                  ("echo_pre_lvef", "LV ejection fraction, %")]:
-    add(f"{lab} [% with value]", lambda d, col=col: f"{d[col].median():.3g} ({d[col].quantile(.25):.3g}-{d[col].quantile(.75):.3g}) "
+    add(f"{lab} [% with value]", lambda d, col=col: f"{g3(d[col].median())} ({g3(d[col].quantile(.25))}-{g3(d[col].quantile(.75))}) "
                                                      f"[{100 * d[col].notna().mean():.0f}]")
 add("Baseline ECG available", lambda d: npct(d["ecg_pre"]))
 add("Baseline echocardiogram available", lambda d: npct(d["echo_pre"]))
